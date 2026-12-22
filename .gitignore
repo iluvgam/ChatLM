@@ -1,0 +1,17 @@
+# Local environments and scratch output
+.venv/
+runs/
+__pycache__/
+*.pyc
+models/
+dist/
+packaging/build/
+packaging/stage/
+packaging/pyinstaller.log
+
+# Research scratch
+_research/
+backup-before-review/
+
+# Local editor and assistant settings (machine-specific paths)
+.claude/
