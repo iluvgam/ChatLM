@@ -1,0 +1,10 @@
+# ready-made builds of llama.cpp for Python, so no compiler is needed
+--extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+fastapi>=0.110
+uvicorn>=0.29
+jinja2>=3.1
+llama-cpp-python>=0.3.38
+# image understanding (SmolVLM); without these, start with --no-vision
+torch>=2.6
+transformers>=5.27.1,<6
+pillow>=10

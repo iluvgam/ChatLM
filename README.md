@@ -1,11 +1,101 @@
+<p align="center"><img alt="ChatLM-2" src="branding/chatlm-2-banner.png" width="100%"></p>
+
+**ChatLM-2** is a small AI assistant that lives on your own computer: no account, no cloud, no internet connection.
+It can think before it answers, it can look at pictures, and it fits in one 834 MB file.
+
+**[Download for Windows](https://github.com/iluvgam/ChatLM/releases/latest)** · [Watch the video](https://github.com/iluvgam/ChatLM/releases/download/LM-2/ChatLM-2-announcement.mp4) · [Run it from source](#run-it-from-source) · [Train it yourself](#train-it-yourself) · [ChatLM-1](#chatlm-1)
+
+<p align="center"><a href="https://github.com/iluvgam/ChatLM/releases/download/LM-2/ChatLM-2-announcement.mp4"><img alt="Watch the ChatLM-2 announcement" src="branding/chatlm-2-video.jpg" width="720"></a></p>
+
+## What's new in ChatLM-2
+
+| | ChatLM-1 | ChatLM-2 |
+|---|---|---|
+| Size | 362M parameters | 773M parameters |
+| Think before answering | no | yes, with the **Think** button |
+| Memory of the conversation | about 8,000 tokens | about 16,000 tokens in the app |
+| Trained on tool calls | no | yes (the app doesn't offer tools yet) |
+| Images | yes | yes |
+| Training run | full fine-tuning, then DPO | LoRA fine-tuning on a wider mix, then DPO |
+
+## Get it
+
+**Windows app.** Run `ChatLM-2-Setup.exe` from the [latest release](https://github.com/iluvgam/ChatLM/releases/latest).
+It installs for the current user, next to ChatLM-1 if you have it. Choose **Full** for images, or **Chat only** to
+save about 1 GB. You need 64-bit Windows 10 or 11, up to 2.5 GB of disk space, and about 2 GB of free memory for chat
+(4.5 GB with images). Chats are kept in `%LOCALAPPDATA%\ChatLM-2` and never leave the computer.
+
+**Other apps.** `chatlm-2-Q8_0.gguf` carries its own chat template and works in llama.cpp apps that support the
+`qwen35` architecture.
+
+### Run it from source
+
+Put `chatlm-2-Q8_0.gguf` in `models/`, then run `chatlm2\app\run.bat` on Windows, or:
+
+```
+pip install -r chatlm2/app/requirements.txt
+python chatlm2/app/server.py                 # opens http://127.0.0.1:8000; add --no-vision to skip images
+```
+
+`POST /api/chat` streams server-sent events: with `"thinking": true` the reasoning arrives as `thinking` events and the
+answer as `token` events.
+
+### Train it yourself
+
+Import [`chatlm2/ChatLM-2-Train.ipynb`](chatlm2/ChatLM-2-Train.ipynb) into Kaggle, choose **GPU T4 x2**, switch
+**Internet** on, and use **Save Version → Save & Run All**. It takes about 11.5 hours: data, SFT, DPO, a comparison with
+the starting model on GSM8K, MMLU-Pro, tool calls and identity, and the GGUF export. The notebook is generated from
+`chatlm2/c2/` by `chatlm2/c2_tests/build_notebook.py`.
+
+To build the Windows app (needs Inno Setup 6 and the project's `.venv`):
+`powershell -ExecutionPolicy Bypass -File chatlm2\packaging\build.ps1`
+
+## What to expect from ChatLM-2
+
+It's good at everyday questions, short writing, summaries, simple sums and keeping its own identity straight. It is still
+a small model:
+
+- **It can be confidently wrong.** Check anything that matters.
+- **Code is a weak spot.** It solved 6 of 16 short Python exercises in a quick test: fine on classics such as FizzBuzz
+  and binary search, unreliable once a task has several steps.
+- **Thinking can wander.** Think helps with sums and logic, but it is slower and sometimes goes around in circles.
+- **Pictures are described by a helper** (SmolVLM-500M), and ChatLM-2 answers from that description. Small details can be
+  misread. "What ChatLM-2 saw" under the picture shows what it was told.
+
+## Credits
+
+ChatLM-2 was fine-tuned from [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B) (Apache-2.0). It learned from:
+
+| Data | Share | License |
+|---|---|---|
+| [Dolci-Instruct-SFT](https://huggingface.co/datasets/allenai/Dolci-Instruct-SFT) (Ai2) | 22% | ODC-BY |
+| [Dolci-Think-SFT](https://huggingface.co/datasets/allenai/Dolci-Think-SFT) (Ai2) | 15% | ODC-BY |
+| [xLAM function calling](https://huggingface.co/datasets/Salesforce/xlam-function-calling-60k) (Salesforce), through SmolTalk2 | 10% | CC-BY-4.0 |
+| Magpie Ultra, through [SmolTalk2](https://huggingface.co/datasets/HuggingFaceTB/smoltalk2) | 9% | Apache-2.0 |
+| [OpenMathReasoning](https://huggingface.co/datasets/nvidia/OpenMathReasoning) (NVIDIA) | 7% | CC-BY-4.0 |
+| Identity and honesty conversations | 7% | this project |
+| [Tulu 3 instruction following](https://huggingface.co/datasets/allenai/tulu-3-sft-personas-instruction-following) (Ai2), through SmolTalk2 | 6% | ODC-BY |
+| Hermes function calling, through SmolTalk2 | 5% | Apache-2.0 |
+| System-prompt chats, through SmolTalk2 | 4% | Apache-2.0 |
+| [When2Call](https://huggingface.co/datasets/nvidia/When2Call) (NVIDIA) | 3% | CC-BY-4.0 |
+| [CoCoNot](https://huggingface.co/datasets/allenai/coconot) (Ai2) | 3% | ODC-BY, Ai2 ImpACT |
+| [Dolci-Instruct-DPO](https://huggingface.co/datasets/allenai/Dolci-Instruct-DPO) (Ai2), for the DPO stage | 12,000 pairs | ODC-BY |
+
+Shares are of the planned mix, filtered and converted to ChatLM-2's chat format. The picture helper is
+[SmolVLM-500M-Instruct](https://huggingface.co/HuggingFaceTB/SmolVLM-500M-Instruct) (Apache-2.0).
+
+---
+
+# ChatLM-1
+
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="branding/chatlm-logo-white.png">
-    <img alt="ChatLM" src="branding/chatlm-logo.png" width="420">
+    <source media="(prefers-color-scheme: dark)" srcset="branding/chatlm-1-logo-white.png">
+    <img alt="ChatLM-1" src="branding/chatlm-1-logo.png" width="420">
   </picture>
 </p>
 
-**ChatLM** ("chat language model") is a compact AI assistant in the spirit of ChatGPT: a 362M-parameter
+**ChatLM-1**, the first ChatLM ("chat language model"), is a compact AI assistant in the spirit of ChatGPT: a 362M-parameter
 open model ([SmolLM2-360M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct)) fine-tuned
 to have its own name and personality, follow instructions, answer in clean Markdown, admit what it does not
 know, and refuse clearly harmful requests. It trains in one Kaggle session (budget: under 9 hours) and ships
@@ -31,7 +121,8 @@ SmolLM2-360M-Instruct ──SFT──> polite, capable ChatLM ──DPO──> C
 
 Download the output folder and put the model at `models/chatlm-360m/`, or simply drop the `Q8_0` GGUF file into
 `models/` (the app runs it through llama.cpp, which is faster on a CPU and needs the `llama-cpp-python` package).
-The trained model, `chatlm-360m-persona-Q8_0.gguf`, is also attached to the GitHub release. Then run:
+The trained model, `chatlm-360m-persona-Q8_0.gguf`, is also attached to the
+[ChatLM-1 release](https://github.com/iluvgam/ChatLM/releases/tag/LM-1). Then run:
 
 | Windows | macOS / Linux |
 |---|---|
@@ -152,7 +243,7 @@ folder on a machine with a GPU and the `.gguf` file otherwise (when `llama-cpp-p
 
 ## The Windows app
 
-`ChatLM-Setup.exe` (attached to the GitHub release, or built into `dist\` with the command below) installs ChatLM
+`ChatLM-Setup.exe` (attached to the [ChatLM-1 release](https://github.com/iluvgam/ChatLM/releases/tag/LM-1), or built into `dist\` with the command below) installs ChatLM
 as a normal Windows program: no Python, no server to start, no internet. It installs for the current user (no admin rights) into `%LOCALAPPDATA%\Programs\ChatLM`, with a Start menu entry,
 an optional desktop shortcut and an uninstaller. "Chat only" skips image understanding and saves about 1 GB.
 Chats are kept in `%LOCALAPPDATA%\ChatLM` and survive updates and uninstalling.
@@ -205,5 +296,5 @@ stages that report and move on.
 
 ## Licences
 
-Code and logo: Apache-2.0 (see [`LICENSE`](LICENSE)). Base model: Apache-2.0. Datasets keep their own licences
-(table above; note that the Tulu and coconot sets use ODC-BY and Ai2 ImpACT terms). The wordmark is set in Inter (SIL Open Font License).
+Code and logo: Apache-2.0 (see [`LICENSE`](LICENSE)). Both starting models: Apache-2.0. Datasets keep their own licences
+(tables above; note that the Tulu and coconot sets use ODC-BY and Ai2 ImpACT terms). The wordmark is set in Inter (SIL Open Font License).
